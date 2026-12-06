@@ -6,7 +6,7 @@
 
 **GitHub Repository Link:** https://github.com/AbhinavYarramsetti/yubi-challenge-bond-pricing
 
-**Target Commit Hash:** 400115bdb5f144dd1e27235ae7bf6c3d7769076f (code freeze; later commits only edit SUBMISSION.md)
+**Target Commit Hash:** c51a95e8c609df70e7fe708a1368462f2b9e7ccc (code freeze; later commits only edit SUBMISSION.md)
 
 ## 1. Problem Definition
 Given the term sheet + price/yield, it should be possible to produce accurate, replicable prices, yield, and risk with sufficient scale. But all is not easy. Conventions are a big challenge. These include the calculation of day counts, stubs, holidays, amortization and the Indian rules (SEBI Actual/Actual with 366-day leap coupon year, with RFQ due date discounting).
