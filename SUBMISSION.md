@@ -1,23 +1,24 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine
+
 **Candidate Name:** Abhinav Yarramsetti
+
 **Institution & Roll Identifier:** Vellore Institute of Technology Chennai | 23BCE1816
+
 **GitHub Repository Link:** https://github.com/AbhinavYarramsetti/yubi-challenge-bond-pricing
-**Target Commit Hash:** 400115bdb5f144dd1e27235ae7bf6c3d7769076f (code freeze; the following commit only fills in this line)
+
+**Target Commit Hash:** 400115bdb5f144dd1e27235ae7bf6c3d7769076f (code freeze; later commits only edit SUBMISSION.md)
 
 ## 1. Problem Definition
-Turn term sheet + quote (price or yield) into exact, reproducible prices, yields and risk at
-marketplace scale. The hard part is conventions: day counts, stubs, holidays, amortization, and
-Indian rules (SEBI Actual/Actual, 366-day leap coupon year, RFQ due-date discounting).
+Given the term sheet + price/yield, it should be possible to produce accurate, replicable prices, yield, and risk with sufficient scale. But all is not easy. Conventions are a big challenge. These include the calculation of day counts, stubs, holidays, amortization and the Indian rules (SEBI Actual/Actual with 366-day leap coupon year, with RFQ due date discounting).
 
 ## 2. Solution Approach
-1. Term sheets load as validated `Bond`s (invalid ones rejected with reasons).
-2. Each quote **compiles** its bond at settlement into a cash-flow kernel.
+1. Term sheets are imported and become valid `Bond`s objects or otherwise rejected with explanations.
+2. For each quote, the bond is compiled at settlement to a cash-flow kernel.
 3. The kernel yields price↔yield, accrued, duration, convexity, DV01, Z-spread.
 4. One row per quote: `OK` or `REJECTED` + reason code.
-5. A demand model converts RFQ history into a size-adjusted clearing price.
+5. RFQ history can be used to produce a size-adjusted clearing price via a demand model.
 
-**Trade-offs:** float64 for speed, with a 50-digit `decimal` oracle that proves the error stays
-under 1e-9 (Decimal measured ~470× slower per price); NumPy over C++ (reproducible, auditable; already ~16× scalar throughput).
+**Trade-offs:** `float64` for speed and the use of the 50-digit `decimal` oracle to prove the precision stays below a certain threshold (about 1e-9). Decimal is about 470 times slower per price than `float64`. NumPy is used over C++ because of reproducibility and auditability (about 16x speed gain vs scalar).
 
 ## 3. User Interface
 CLI (`make run`); `results.csv`/`report.json` for machines; `report.html` (blotter, per-bond price/yield curves, rejects, metrics) for humans.
@@ -62,22 +63,13 @@ Universe regenerated from a seed each run: 7 day counts, 2 yield conventions, 0�
 ## 7. Trade-Off Analysis & Scalability Limits
 * Width bucketing caps padding at 2× per row. Global padding (to 360 flows) was 90× slower.
 * **10× bottleneck: compiling term sheets** (≈4k bonds/s; pure Python dates). At 500k bonds that
-  is ~2 min per settlement date. Fix: kernels depend only on (bond, settlement date), so cache
-  them per business day and recompile only new or changed bonds; shard compilation across
-  processes (it is embarrassingly parallel); vectorize schedule generation over
-  `numpy.datetime64`.
+  is ~2 min per settlement date. Fix: kernels depend only on (bond, settlement date), so we cache these per business day, recompiling only when we add a new bond or update a bond; shard compilation across processes (it is embarrassingly parallel); and vectorize schedule generation over `numpy.datetime64`.
 * Next limit: N×K float64 memory; stream buckets in chunks.
 
 ## 8. AI Assistance Audit Log
 **Tools:** Claude (Anthropic, Claude Opus 5.5) for code, tests and docs; verified against Excel, ISDA/SEBI examples and property tests.
 **Flaws caught and fixed:**
-1. **SEBI leap year.** The first version used 366 only when 29-Feb fell in the year *ending at*
-   the period end. The first half of a leap coupon year therefore got 365, which contradicts the
-   SEBI 2016 circular ("both half years"). Caught by a golden test. Fixed by anchoring to the
-   coupon year (maturity anniversaries).
-2. **Batch path slower than scalar.** Padding to the global 360-flow maximum gave 38k prices/s vs
-   338k/s scalar. Width-bucketing raised it to ~3.5–5.4M/s.
-3. **Wrong invariant.** A suggested test bounded Macaulay duration by ACT/365 time. Hypothesis
-   found a counter-example: duration lives in the convention's own time unit (periods/m). Fixed
-   the test, not the engine.
-4. **Missing guard.** A 0.0001 price "solved" to a 744% yield. Added a plausibility band.
+1. **SEBI leap year.** The initial solution applied 366 to the period where 29 Feb occurred, if it happened to fall in the year ending on the period end. Therefore, the first part of the leap coupon year received a 365 value, which goes against the SEBI 2016 directive. It was discovered by a golden test, and the error was rectified by fixing the reference points to the coupon years (the anniversary of maturities).
+2. **Batch path slower than scalar.** By padding to the maximum of the global 360 flow the throughput rose from 38k prices/s to 338k/s, and by width bucketing, it reached between 3.5–5.4M/s.
+3. **Wrong invariant.** Proposed a test bounding the Macaulay duration by ACT/365 time. Hypothesized the counterexample: duration lives in the convention time unit of periods/m (the convention's own unit). Fixed the test, rather than the engine.
+4. **Missing guard.** A 0.0001 price "solved" to an effective yield increase of 744%. Added a plausibility band.
