@@ -2,7 +2,7 @@
 **Candidate Name:** Abhinav Yarramsetti
 **Institution & Roll Identifier:** Vellore Institute of Technology Chennai | 23BCE1816
 **GitHub Repository Link:** https://github.com/AbhinavYarramsetti/yubi-challenge-bond-pricing
-**Target Commit Hash:** COMMIT_SHA_PLACEHOLDER
+**Target Commit Hash:** 400115bdb5f144dd1e27235ae7bf6c3d7769076f (code freeze; the following commit only fills in this line)
 
 ## 1. Problem Definition
 Turn term sheet + quote (price or yield) into exact, reproducible prices, yields and risk at
