@@ -1,0 +1,10 @@
+# Exact, fully pinned dependency set (runtime + test). Generated from a clean resolve.
+numpy==2.5.3
+pytest==9.1.1
+iniconfig==2.3.0
+packaging==26.3
+pluggy==1.6.0
+Pygments==2.21.0
+hypothesis==6.135.0
+attrs==26.1.0
+sortedcontainers==2.4.0

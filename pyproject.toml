@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bondengine"
+version = "1.0.0"
+description = "Deterministic, high-throughput bond pricing engine with Indian (SEBI/RBI) and global conventions"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.5.3"]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1", "hypothesis==6.135.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

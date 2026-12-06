@@ -1,0 +1,28 @@
+{
+ "name": "IN_GSEC_ZERO_ILLUSTRATIVE",
+ "note": "Illustrative continuously-compounded zero curve, not market data",
+ "tenors": [
+  0.25,
+  0.5,
+  1,
+  2,
+  3,
+  5,
+  7,
+  10,
+  15,
+  30
+ ],
+ "zero_rates": [
+  0.0545,
+  0.0555,
+  0.0565,
+  0.058,
+  0.059,
+  0.0605,
+  0.0615,
+  0.063,
+  0.0645,
+  0.066
+ ]
+}
